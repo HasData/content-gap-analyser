@@ -8,6 +8,10 @@ def stepOne(keyword):
     with st.spinner(f"Extract SERP Results for keyword \"{keyword}\""):
         organic_results = extract_serp_via_api(keyword, has_data_api_key)
 
+        if not organic_results:
+            st.error("No organic results. Check your keyword and HasData API key.")
+            st.stop()
+
         serp_results = []
         for result in organic_results:
             serp_results.append({
@@ -85,6 +89,9 @@ def stepThree(content_results_df):
         progress_bar.progress((idx + 1) / len(content_results_df))
 
     # Display a success message
+    if combined_entity_df.empty:
+        st.error("No entities found on the search result pages. Check your Google NLP API key and page content.")
+        st.stop()
     st.success("Entity extraction completed for all pages!")
 
     return combined_entity_df
@@ -98,6 +105,9 @@ def stepFour(target_page):
         api_response = analyze_entities(content, google_nlp_engine_api_key)
         entity_df = get_entities_dataframe(api_response)
 
+        if entity_df.empty:
+            st.error("No entities found on the target page. Check the URL and page content.")
+            st.stop()
         st.write("Target Page Entities:")
         st.dataframe(entity_df)
         st.success("Entities extraction completed for target page!")
@@ -168,16 +178,18 @@ with st.form("setup"):
    keyword = st.text_input('Keyword')
 
    st.write("Enter API Credentials")
-   has_data_api_key = st.text_input('HasData API Key')
-   google_nlp_engine_api_key = st.text_input('Google NLP Engine API Key')
+   has_data_api_key = st.text_input('HasData API Key', type="password")
+   google_nlp_engine_api_key = st.text_input('Google NLP Engine API Key', type="password")
 
    setup_form_submit = st.form_submit_button('Start Analysis')
 
 if setup_form_submit and (page_url == '' or keyword == ''):
-    raise ValueError('No Page URL or Keyword')
+    st.error('Enter a page URL and keyword.')
+    st.stop()
 
 if setup_form_submit and (has_data_api_key == '' or google_nlp_engine_api_key == ''):
-    raise ValueError('No HasData API Key or Google NLP Engine API Key')
+    st.error('Enter both API keys.')
+    st.stop()
 
 if setup_form_submit:
     serp_results_df = stepOne(keyword)

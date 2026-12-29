@@ -7,7 +7,7 @@ def analyze_entities(text, google_api_key):
         print("[ERROR] No text provided for analysis.")
         return {'error': 'No text provided'}
 
-    url = f'https://language.googleapis.com/v1/documents:analyzeEntities?key={google_api_key}'
+    url = 'https://language.googleapis.com/v1/documents:analyzeEntities'
     data = {
         "document": {
             "type": "PLAIN_TEXT",
@@ -17,6 +17,7 @@ def analyze_entities(text, google_api_key):
 
     headers = {
         'Content-Type': 'application/json',
+        'X-Goog-Api-Key': google_api_key,
     }
 
     response = requests.post(url, headers=headers, data=json.dumps(data))
